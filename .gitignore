@@ -1,0 +1,11 @@
+/bin/
+/data/
+/lora-center/
+
+*.o
+*.log
+*.bak
+*~
+
+__pycache__/
+*.pyc
