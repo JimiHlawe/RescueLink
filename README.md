@@ -22,7 +22,7 @@ The system has two parts:
 - Pending message recovery after reboot.
 - Duplicate message detection.
 - Control Center GUI.
-- Automatic startup on Raspberry Pi.
+- Automatic installation and startup on Raspberry Pi.
 
 ## Project Structure
 
@@ -51,53 +51,17 @@ GPIO connections (BCM numbering):
 - LED: GPIO 26.
 - LCD: I2C bus 1, address 0x3E.
 
-## Build
-
-Build for Linux VM:
-
-```bash
-make
-```
-
-Build for Raspberry Pi:
-
-```bash
-make rpi
-```
-
-The Raspberry Pi build uses the Buildroot cross compiler.
-The compiler path can be changed using RPI_CC.
-
 ## Raspberry Pi Installation
 
-First prepare the Buildroot image using the instructions in buildroot/README.md.
+Follow the instructions in [buildroot/README.md](buildroot/README.md).
 
-Compile the Raspberry Pi programs and copy rescuelinkd and uart_run to:
+The RescueLink Buildroot package automatically builds and installs the Raspberry Pi programs.
 
-```text
-/root/rescuelink-test/
-```
+The startup scripts start GPSD and RescueLink when the Raspberry Pi boots with the hardware connected.
 
-Create the data directory on the Raspberry Pi:
+The data directory and message ID file are created automatically on first startup.
 
-```bash
-mkdir -p /root/rescuelink-test/data
-
-if [ ! -f /root/rescuelink-test/data/next_id ]; then
-    echo 1 > /root/rescuelink-test/data/next_id
-fi
-```
-
-Do not reset next_id on an existing installation.
-
-Start the services:
-
-```bash
-/etc/init.d/S50gpsd start
-/etc/init.d/S60rescuelink start
-```
-
-The services also start automatically on boot after installation.
+No manual installation of the RescueLink executables is required.
 
 ## Run Control Center
 
@@ -119,17 +83,28 @@ Change the UART device path if needed.
 
 The GUI requires Python 3 with Tkinter and access to the serial device.
 
-## Test Without LoRa
+## Development
 
-The GUI also supports FIFO communication for development testing:
+Build the VM version:
 
 ```bash
-python3 rescue_gui.py
+make
 ```
 
 The VM version uses mock GPS and keyboard input instead of physical hardware.
 
+The GUI also supports SSH/FIFO communication for development testing with the corresponding communication setup.
+
+For manual Raspberry Pi cross-compilation:
+
+```bash
+make rpi
+```
+
+The compiler path can be changed using RPI_CC.
+
 ## Testing
 
 The tests directory contains individual hardware test programs.
-See tests/README.md for more information.
+
+See [tests/README.md](tests/README.md) for more information.

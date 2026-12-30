@@ -23,17 +23,36 @@ rescuelink.patch adds:
 - gpsd and Dropbear packages.
 - GPS and RescueLink startup scripts.
 - I2C module loading configuration.
+- RescueLink Buildroot package.
+- Automatic application compilation and installation.
 
 The patch does not include build output or downloaded packages.
 
-## Apply Patch
+## Installation
 
-Extract the original Buildroot archive.
-
-Enter the extracted Buildroot directory and apply the patch:
+From the directory containing the original Buildroot archive,
+clone the RescueLink repository:
 
 ```bash
-git apply /path/to/RescueLink/buildroot/rescuelink.patch
+git clone https://github.com/JimiHlawe/RescueLink.git rescuelink
+```
+
+Extract the original Buildroot archive:
+
+```bash
+tar -xzf rpi-buildroot-2026.08.tar.gz
+```
+
+Enter the Buildroot directory:
+
+```bash
+cd rpi-buildroot-2026.08
+```
+
+Apply the patch:
+
+```bash
+git apply ../rescuelink/buildroot/rescuelink.patch
 ```
 
 Load the RescueLink configuration:
@@ -48,19 +67,55 @@ Build the image:
 make
 ```
 
-The generated image is available in output/images.
+The local RescueLink source directory is used by the Buildroot package.
 
-## Startup Scripts
+If the project is stored in a different directory, specify its path:
+
+```bash
+make RESCUELINK_SITE=/path/to/rescuelink
+```
+
+The generated SD card image is:
+
+```text
+output/images/sdcard.img
+```
+
+Flash the image to an SD card and boot the Raspberry Pi 5
+with the required hardware connected.
+
+## Startup
+
+The RescueLink package installs rescuelinkd and uart_run
+in /root/rescuelink-test.
 
 S50gpsd starts the GPS service.
 
 S60rescuelink starts the Emergency Station using UART communication.
 
-The scripts identify the USB devices by their physical USB paths.
+The data directory and next_id file are created automatically
+if they do not already exist.
 
-- GPS: USB path 3-2.
-- LoRa: USB path 1-2.
+The services start automatically on boot.
 
-If the devices are connected to different USB ports, update USB_PORT in the corresponding script.
+## USB Connections
 
-The RescueLink executables must be cross-compiled and installed in /root/rescuelink-test before starting the application.
+The startup scripts identify the USB devices by their physical USB paths.
+
+- GPS (CP2102): USB path 3-2.
+- LoRa (CH341): USB path 1-2.
+
+Connect the devices to the corresponding USB ports.
+
+If different USB ports are used, update USB_PORT in the
+corresponding startup script and rebuild the image.
+
+## Build Validation
+
+- Patch application verified against the original Git baseline.
+- RescueLink package compilation completed successfully.
+- Application installation verified.
+- SD card image generated successfully.
+
+The hardware was tested using the previous manual installation.
+The new automatically generated image has not yet been boot-tested.

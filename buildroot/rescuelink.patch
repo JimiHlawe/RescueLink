@@ -205,10 +205,10 @@ index 0000000..39af987
 +exit $?
 diff --git a/board/raspberrypi/logtel-overlay/etc/init.d/S60rescuelink b/board/raspberrypi/logtel-overlay/etc/init.d/S60rescuelink
 new file mode 100755
-index 0000000..1b356f4
+index 0000000..65ab3f5
 --- /dev/null
 +++ b/board/raspberrypi/logtel-overlay/etc/init.d/S60rescuelink
-@@ -0,0 +1,166 @@
+@@ -0,0 +1,174 @@
 +#!/bin/sh
 +
 +NAME=rescuelink
@@ -294,6 +294,14 @@ index 0000000..1b356f4
 +
 +    # Use the application directory for local data files
 +    cd "$APP_DIR" || return 1
++    # Create the data directory if needed
++    mkdir -p data || return 1
++
++    # Initialize the message ID only on first installation
++    if [ ! -f data/next_id ]
++    then
++        echo 1 > data/next_id || return 1
++    fi
 +
 +    # Start RescueLink with UART in the background
 +    if ! start-stop-daemon -S -b -m -q \
@@ -386,10 +394,10 @@ index 0000000..e8a2700
 +i2c_dev
 diff --git a/configs/rescuelink_raspberrypi5_defconfig b/configs/rescuelink_raspberrypi5_defconfig
 new file mode 100644
-index 0000000..becc921
+index 0000000..1145b20
 --- /dev/null
 +++ b/configs/rescuelink_raspberrypi5_defconfig
-@@ -0,0 +1,67 @@
+@@ -0,0 +1,68 @@
 +BR2_aarch64=y
 +BR2_cortex_a76=y
 +BR2_TOOLCHAIN_EXTERNAL=y
@@ -457,3 +465,59 @@ index 0000000..becc921
 +BR2_PACKAGE_GPSD_DAEMON=y
 +BR2_PACKAGE_GPSD_CLIENTS=y
 +BR2_PACKAGE_DROPBEAR=y
++BR2_PACKAGE_RESCUELINK=y
+diff --git a/package/Config.in b/package/Config.in
+index 6058800..302cae3 100644
+--- a/package/Config.in
++++ b/package/Config.in
+@@ -514,6 +514,7 @@ endmenu
+ 	source "package/gcnano-binaries/Config.in"
+ 	source "package/gpm/Config.in"
+ 	source "package/gpsd/Config.in"
++	source "package/rescuelink/Config.in"
+ 	source "package/gptfdisk/Config.in"
+ 	source "package/gvfs/Config.in"
+ 	source "package/hare-dbus/Config.in"
+diff --git a/package/rescuelink/Config.in b/package/rescuelink/Config.in
+new file mode 100644
+index 0000000..d545ef3
+--- /dev/null
++++ b/package/rescuelink/Config.in
+@@ -0,0 +1,6 @@
++config BR2_PACKAGE_RESCUELINK
++	bool "rescuelink"
++	depends on BR2_PACKAGE_GPSD
++	depends on BR2_PACKAGE_LIBGPIOD
++	help
++	  RescueLink emergency station for Raspberry Pi.
+diff --git a/package/rescuelink/rescuelink.mk b/package/rescuelink/rescuelink.mk
+new file mode 100644
+index 0000000..b70e53d
+--- /dev/null
++++ b/package/rescuelink/rescuelink.mk
+@@ -0,0 +1,25 @@
++RESCUELINK_VERSION = 1.0
++
++# Use local project source code
++RESCUELINK_SITE = $(TOPDIR)/../rescuelink
++RESCUELINK_SITE_METHOD = local
++
++# Required libraries
++RESCUELINK_DEPENDENCIES = gpsd libgpiod
++
++# Cross-compile the Raspberry Pi programs
++define RESCUELINK_BUILD_CMDS
++	$(TARGET_MAKE_ENV) $(MAKE) -B -C $(@D) \
++		RPI_CC="$(TARGET_CC)" rpi
++endef
++
++# Install the programs into the target filesystem
++define RESCUELINK_INSTALL_TARGET_CMDS
++	$(INSTALL) -D -m 0755 $(@D)/bin/rpi/rescuelinkd \
++		$(TARGET_DIR)/root/rescuelink-test/rescuelinkd
++
++	$(INSTALL) -D -m 0755 $(@D)/bin/rpi/uart_run \
++		$(TARGET_DIR)/root/rescuelink-test/uart_run
++endef
++
++$(eval $(generic-package))
