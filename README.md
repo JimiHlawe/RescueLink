@@ -2,8 +2,6 @@
 
 Final project - Embedded Linux Bootcamp
 
-Student: Jimi Hlawe
-
 RescueLink is an emergency communication system based on Raspberry Pi 5 and LoRa.
 
 The system has two parts:
@@ -55,23 +53,23 @@ GPIO connections (BCM numbering):
 
 Follow the instructions in [buildroot/README.md](buildroot/README.md).
 
-The RescueLink Buildroot package automatically builds and installs the Raspberry Pi programs.
+The Buildroot package automatically builds and installs RescueLink.
 
-The startup scripts start GPSD and RescueLink when the Raspberry Pi boots with the hardware connected.
+GPSD and RescueLink start automatically on boot with the hardware connected.
 
-The data directory and message ID file are created automatically on first startup.
-
-No manual installation of the RescueLink executables is required.
+The data directory and next_id file are created if needed.
 
 ## Run Control Center
 
-Connect the second LoRa module to the Linux VM.
-
-Build the programs:
+Build the VM programs from the project directory:
 
 ```bash
 make
 ```
+
+### LoRa Communication
+
+Connect the second LoRa module to the Linux VM.
 
 Run the GUI:
 
@@ -81,19 +79,32 @@ python3 rescue_gui.py --uart /dev/ttyUSB0
 
 Change the UART device path if needed.
 
-The GUI requires Python 3 with Tkinter and access to the serial device.
+### FIFO Communication
 
-## Development
+The system can also be tested without LoRa or Raspberry Pi.
 
-Build the VM version:
+In the first terminal, run the GUI:
 
 ```bash
-make
+python3 rescue_gui.py
 ```
+
+In a second terminal, from the project directory, run the emergency station:
+
+```bash
+./bin/rescuelinkd > /tmp/rescuelink-type-test/sos \
+                  < /tmp/rescuelink-type-test/ack
+```
+
+Use the keyboard to control the station.
+Press s and Enter to send an SOS.
 
 The VM version uses mock GPS and keyboard input instead of physical hardware.
 
-The GUI also supports SSH/FIFO communication for development testing with the corresponding communication setup.
+The GUI requires Python 3 with Tkinter.
+LoRa communication also requires access to the serial device.
+
+## Development
 
 For manual Raspberry Pi cross-compilation:
 
@@ -102,6 +113,8 @@ make rpi
 ```
 
 The compiler path can be changed using RPI_CC.
+
+Manual cross-compilation is not required when using the Buildroot package.
 
 ## Testing
 
