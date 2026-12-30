@@ -15,7 +15,12 @@ HEADERS = inc/protocol.h inc/storage.h inc/communication.h
 STATION_HEADERS = $(HEADERS) inc/gps_module.h inc/keypad.h inc/sos_button.h inc/lcd.h inc/led.h inc/station_ui.h inc/sos.h
 
 # Build for VM
-all: bin/rescuelinkd bin/rescue_center bin/uart_run
+all: init-data bin/rescuelinkd bin/rescue_center bin/uart_run
+
+# Initialize VM data files if needed
+init-data:
+	mkdir -p data
+	test -f data/next_id || echo 1 > data/next_id
 
 bin/rescuelinkd: src/rescuelinkd.c src/gps_mock.c src/keypad_mock.c $(STATION_COMMON) $(STATION_HEADERS)
 	mkdir -p bin
@@ -45,4 +50,4 @@ clean:
 	rm -f bin/rescuelinkd bin/rescue_center bin/uart_run
 	rm -f bin/rpi/rescuelinkd bin/rpi/uart_run
 
-.PHONY: all rpi clean
+.PHONY: all rpi clean init-data
