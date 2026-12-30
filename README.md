@@ -104,17 +104,6 @@ The VM version uses mock GPS and keyboard input instead of physical hardware.
 The GUI requires Python 3 with Tkinter.
 LoRa communication also requires access to the serial device.
 
-## Development
-
-For manual Raspberry Pi cross-compilation:
-
-```bash
-make rpi
-```
-
-The compiler path can be changed using RPI_CC.
-
-Manual cross-compilation is not required when using the Buildroot package.
 
 ## Testing
 
