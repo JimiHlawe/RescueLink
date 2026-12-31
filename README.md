@@ -11,24 +11,75 @@ The system has two parts:
 
 ## Features
 
-- SOS button and 2x2 keypad.
-- Emergency type and number of people selection.
-- LCD display and status LED.
-- GPS position using gpsd.
+- SOS button and emergency information selection using a keypad.
+- GPS position, LCD display and status LED.
 - Two-way LoRa communication.
 - ACK, timeout and retry mechanism.
 - Pending message recovery after reboot.
 - Duplicate message detection.
 - Control Center GUI.
-- Automatic installation and startup on Raspberry Pi.
+- Automatic startup on Raspberry Pi.
 
-## Project Structure
+## Run on Linux VM
 
-- src - C source files.
-- inc - Header files.
-- tests - Hardware test programs.
-- rescue_gui.py - Control Center GUI.
-- Makefile - VM and Raspberry Pi build commands.
+No Buildroot or hardware is needed for FIFO testing.
+
+Install the required packages if needed (Oracle Linux):
+
+```bash
+sudo dnf install git gcc make python3 python3-tkinter
+```
+
+Clone and build the project:
+
+```bash
+git clone https://github.com/JimiHlawe/RescueLink.git rescuelink
+cd rescuelink
+make
+```
+
+### FIFO Communication (Without Hardware)
+
+In the first terminal, run the GUI:
+
+```bash
+python3 rescue_gui.py
+```
+
+In a second terminal, from the project directory, run the emergency station:
+
+```bash
+./bin/rescuelinkd > /tmp/rescuelink-type-test/sos \
+                  < /tmp/rescuelink-type-test/ack
+```
+
+Press s and Enter to send an SOS.
+
+The VM version uses mock GPS and keyboard input instead of physical hardware.
+
+### LoRa Communication
+
+Connect the second LoRa module to the Linux VM and run:
+
+```bash
+python3 rescue_gui.py --uart /dev/ttyUSB0
+```
+
+Change the UART device path if needed.
+
+The Raspberry Pi station must be running.
+
+## Raspberry Pi Image Build
+
+Buildroot is only required for building the Raspberry Pi image.
+
+The patch and installation instructions are available in:
+
+[RescueLink-Buildroot](https://github.com/JimiHlawe/RescueLink-Buildroot)
+
+The Buildroot package automatically builds and installs RescueLink.
+
+GPSD and RescueLink start automatically on boot with the hardware connected.
 
 ## Hardware
 
@@ -48,63 +99,14 @@ GPIO connections (BCM numbering):
 - LED: GPIO 26.
 - LCD: I2C bus 1, address 0x3E.
 
-## Raspberry Pi Image Build
+## Project Structure
 
-The Buildroot patch and installation instructions are available in:
-
-[RescueLink-Buildroot](https://github.com/JimiHlawe/RescueLink-Buildroot)
-
-The Buildroot package automatically builds and installs RescueLink into the Raspberry Pi image.
-
-GPSD and RescueLink start automatically on boot with the hardware connected.
-
-## Run Control Center
-
-Build the VM programs from the project directory:
-
-```bash
-make
-```
-
-### LoRa Communication
-
-Connect the second LoRa module to the Linux VM.
-
-Run the GUI:
-
-```bash
-python3 rescue_gui.py --uart /dev/ttyUSB0
-```
-
-Change the UART device path if needed.
-
-### FIFO Communication
-
-The system can also be tested without LoRa or Raspberry Pi.
-
-In the first terminal, run the GUI:
-
-```bash
-python3 rescue_gui.py
-```
-
-In a second terminal, from the project directory, run the emergency station:
-
-```bash
-./bin/rescuelinkd > /tmp/rescuelink-type-test/sos \
-                  < /tmp/rescuelink-type-test/ack
-```
-
-Use the keyboard to control the station.
-Press s and Enter to send an SOS.
-
-The VM version uses mock GPS and keyboard input instead of physical hardware.
-
-The GUI requires Python 3 with Tkinter.
-LoRa communication also requires access to the serial device.
+- src - C source files.
+- inc - Header files.
+- tests - Hardware test programs.
+- rescue_gui.py - Control Center GUI.
+- Makefile - Build commands.
 
 ## Testing
 
-The tests directory contains individual hardware test programs.
-
-See [tests/README.md](tests/README.md) for more information.
+See [tests/README.md](tests/README.md) for hardware test programs.
