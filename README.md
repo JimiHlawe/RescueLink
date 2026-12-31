@@ -67,6 +67,15 @@ python3 rescue_gui.py --uart /dev/ttyUSB0
 
 Change the UART device path if needed.
 
+If serial device access is denied, run:
+
+```bash
+sudo usermod -aG dialout $USER
+newgrp dialout
+```
+
+Then run the GUI again.
+
 The Raspberry Pi station must be running.
 
 ## Raspberry Pi Image Build
