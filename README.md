@@ -27,7 +27,6 @@ The system has two parts:
 - src - C source files.
 - inc - Header files.
 - tests - Hardware test programs.
-- buildroot - Buildroot patch and instructions.
 - rescue_gui.py - Control Center GUI.
 - Makefile - VM and Raspberry Pi build commands.
 
@@ -49,15 +48,15 @@ GPIO connections (BCM numbering):
 - LED: GPIO 26.
 - LCD: I2C bus 1, address 0x3E.
 
-## Raspberry Pi Installation
+## Raspberry Pi Image Build
 
-Follow the instructions in [buildroot/README.md](buildroot/README.md).
+The Buildroot patch and installation instructions are available in:
 
-The Buildroot package automatically builds and installs RescueLink.
+[RescueLink-Buildroot](https://github.com/JimiHlawe/RescueLink-Buildroot)
+
+The Buildroot package automatically builds and installs RescueLink into the Raspberry Pi image.
 
 GPSD and RescueLink start automatically on boot with the hardware connected.
-
-The data directory and next_id file are created if needed.
 
 ## Run Control Center
 
@@ -103,7 +102,6 @@ The VM version uses mock GPS and keyboard input instead of physical hardware.
 
 The GUI requires Python 3 with Tkinter.
 LoRa communication also requires access to the serial device.
-
 
 ## Testing
 
